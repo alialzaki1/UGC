@@ -12,116 +12,125 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.ugc.app.model.ThemeMode
 
-// Academic Emerald / Teal brand palette
-val BrandPrimaryLight = Color(0xFF0D7A67)
-val BrandOnPrimaryLight = Color(0xFFFFFFFF)
-val BrandPrimaryContainerLight = Color(0xFFCFF3EA)
-val BrandOnPrimaryContainerLight = Color(0xFF00211A)
+// Minimalist Black & White Light Palette
+val LightBackground = Color(0xFFFAFAFA)
+val LightSurface = Color(0xFFFFFFFF)
+val LightSurfaceVariant = Color(0xFFF2F2F2)
+val LightOutline = Color(0xFFE0E0E0)
+val LightPrimary = Color(0xFF0A0A0A)
+val LightOnPrimary = Color(0xFFFFFFFF)
+val LightPrimaryContainer = Color(0xFFEAEAEA)
+val LightOnPrimaryContainer = Color(0xFF0A0A0A)
+val LightSecondary = Color(0xFF3A3A3A)
+val LightSecondaryContainer = Color(0xFFEEEEEE)
+val LightOnSecondaryContainer = Color(0xFF141414)
+val LightMuted = Color(0xFF666666)
 
-val BrandSecondaryLight = Color(0xFF3E6373)
-val BrandSecondaryContainerLight = Color(0xFFDCEEF6)
-val BrandBackgroundLight = Color(0xFFF6F8F7)
-val BrandSurfaceLight = Color(0xFFFFFFFF)
-val BrandSurfaceVariantLight = Color(0xFFEAF0EE)
-val BrandOutlineLight = Color(0xFFC6D2CE)
+// Minimalist Black & White Dark Palette
+val DarkBackground = Color(0xFF000000)
+val DarkSurface = Color(0xFF0F0F0F)
+val DarkSurfaceVariant = Color(0xFF1C1C1C)
+val DarkOutline = Color(0xFF2B2B2B)
+val DarkPrimary = Color(0xFFFFFFFF)
+val DarkOnPrimary = Color(0xFF000000)
+val DarkPrimaryContainer = Color(0xFF242424)
+val DarkOnPrimaryContainer = Color(0xFFFFFFFF)
+val DarkSecondary = Color(0xFFD4D4D4)
+val DarkSecondaryContainer = Color(0xFF1F1F1F)
+val DarkOnSecondaryContainer = Color(0xFFF5F5F5)
+val DarkMuted = Color(0xFFA3A3A3)
 
-val BrandPrimaryDark = Color(0xFF56D4BB)
-val BrandOnPrimaryDark = Color(0xFF00382E)
-val BrandPrimaryContainerDark = Color(0xFF0B5245)
-val BrandOnPrimaryContainerDark = Color(0xFFCFF3EA)
-
-val BrandSecondaryDark = Color(0xFF9ACBE0)
-val BrandSecondaryContainerDark = Color(0xFF234756)
-val BrandBackgroundDark = Color(0xFF0E1413)
-val BrandSurfaceDark = Color(0xFF161E1D)
-val BrandSurfaceVariantDark = Color(0xFF202B29)
-val BrandOutlineDark = Color(0xFF374744)
-
-// Semantic status colors
+// Strictly monochrome status tones (differentiated by contrast, fill, border, and icons)
 object StatusColors {
-    val SuccessLight = Color(0xFF0E9F6E)
-    val SuccessDark = Color(0xFF34D399)
-    val InfoLight = Color(0xFF2563EB)
-    val InfoDark = Color(0xFF60A5FA)
-    val WarningLight = Color(0xFFD97706)
-    val WarningDark = Color(0xFFFBBF24)
-    val DangerLight = Color(0xFFDC2626)
-    val DangerDark = Color(0xFFF87171)
-    val NeutralLight = Color(0xFF64748B)
-    val NeutralDark = Color(0xFF94A3B8)
-    val BonusLight = Color(0xFF7C3AED)
-    val BonusDark = Color(0xFFA78BFA)
+    val SuccessLight = Color(0xFF0A0A0A)
+    val SuccessDark = Color(0xFFFFFFFF)
+    val InfoLight = Color(0xFF262626)
+    val InfoDark = Color(0xFFE5E5E5)
+    val WarningLight = Color(0xFF525252)
+    val WarningDark = Color(0xFFBDBDBD)
+    val DangerLight = Color(0xFF171717)
+    val DangerDark = Color(0xFFF5F5F5)
+    val NeutralLight = Color(0xFF737373)
+    val NeutralDark = Color(0xFF8C8C8C)
+    val BonusLight = Color(0xFF333333)
+    val BonusDark = Color(0xFFD9D9D9)
 }
 
-// Curated course accent colors
+// Grayscale shades kept for backward compatibility with stored course colorIndex
 val CourseAccentColors = listOf(
-    Color(0xFF0D7A67), // Emerald Teal
-    Color(0xFF2563EB), // Royal Blue
-    Color(0xFFD97706), // Warm Amber
-    Color(0xFF7C3AED), // Soft Violet
-    Color(0xFFDB2777), // Berry Rose
-    Color(0xFF0891B2), // Ocean Cyan
-    Color(0xFF4F46E5), // Indigo
-    Color(0xFF059669)  // Forest Green
+    Color(0xFF0A0A0A),
+    Color(0xFF262626),
+    Color(0xFF404040),
+    Color(0xFF525252),
+    Color(0xFF171717),
+    Color(0xFF333333),
+    Color(0xFF474747),
+    Color(0xFF595959)
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = BrandPrimaryLight,
-    onPrimary = BrandOnPrimaryLight,
-    primaryContainer = BrandPrimaryContainerLight,
-    onPrimaryContainer = BrandOnPrimaryContainerLight,
-    secondary = BrandSecondaryLight,
+    primary = LightPrimary,
+    onPrimary = LightOnPrimary,
+    primaryContainer = LightPrimaryContainer,
+    onPrimaryContainer = LightOnPrimaryContainer,
+    secondary = LightSecondary,
     onSecondary = Color.White,
-    secondaryContainer = BrandSecondaryContainerLight,
-    onSecondaryContainer = Color(0xFF102A36),
-    background = BrandBackgroundLight,
-    onBackground = Color(0xFF131C1A),
-    surface = BrandSurfaceLight,
-    onSurface = Color(0xFF131C1A),
-    surfaceVariant = BrandSurfaceVariantLight,
-    onSurfaceVariant = Color(0xFF465552),
-    outline = BrandOutlineLight,
-    error = StatusColors.DangerLight
+    secondaryContainer = LightSecondaryContainer,
+    onSecondaryContainer = LightOnSecondaryContainer,
+    background = LightBackground,
+    onBackground = LightPrimary,
+    surface = LightSurface,
+    onSurface = LightPrimary,
+    surfaceVariant = LightSurfaceVariant,
+    onSurfaceVariant = LightMuted,
+    outline = LightOutline,
+    outlineVariant = Color(0xFFECECEC),
+    error = Color(0xFF171717),
+    onError = Color.White
 )
 
 private val DarkColorScheme = darkColorScheme(
-    primary = BrandPrimaryDark,
-    onPrimary = BrandOnPrimaryDark,
-    primaryContainer = BrandPrimaryContainerDark,
-    onPrimaryContainer = BrandOnPrimaryContainerDark,
-    secondary = BrandSecondaryDark,
-    onSecondary = Color(0xFF0D2835),
-    secondaryContainer = BrandSecondaryContainerDark,
-    onSecondaryContainer = Color(0xFFD4ECF7),
-    background = BrandBackgroundDark,
-    onBackground = Color(0xFFE6EFED),
-    surface = BrandSurfaceDark,
-    onSurface = Color(0xFFE6EFED),
-    surfaceVariant = BrandSurfaceVariantDark,
-    onSurfaceVariant = Color(0xFFA2B5B1),
-    outline = BrandOutlineDark,
-    error = StatusColors.DangerDark
+    primary = DarkPrimary,
+    onPrimary = DarkOnPrimary,
+    primaryContainer = DarkPrimaryContainer,
+    onPrimaryContainer = DarkOnPrimaryContainer,
+    secondary = DarkSecondary,
+    onSecondary = Color.Black,
+    secondaryContainer = DarkSecondaryContainer,
+    onSecondaryContainer = DarkOnSecondaryContainer,
+    background = DarkBackground,
+    onBackground = DarkPrimary,
+    surface = DarkSurface,
+    onSurface = DarkPrimary,
+    surfaceVariant = DarkSurfaceVariant,
+    onSurfaceVariant = DarkMuted,
+    outline = DarkOutline,
+    outlineVariant = Color(0xFF1E1E1E),
+    error = Color(0xFFF5F5F5),
+    onError = Color.Black
 )
 
 private val UgcTypography = Typography(
     headlineLarge = TextStyle(
         fontSize = 28.sp,
         lineHeight = 36.sp,
-        fontWeight = FontWeight.Bold
+        fontWeight = FontWeight.Bold,
+        letterSpacing = (-0.5).sp
     ),
     headlineMedium = TextStyle(
         fontSize = 22.sp,
         lineHeight = 30.sp,
-        fontWeight = FontWeight.Bold
+        fontWeight = FontWeight.Bold,
+        letterSpacing = (-0.3).sp
     ),
     titleLarge = TextStyle(
-        fontSize = 19.sp,
-        lineHeight = 26.sp,
+        fontSize = 18.sp,
+        lineHeight = 25.sp,
         fontWeight = FontWeight.SemiBold
     ),
     titleMedium = TextStyle(
-        fontSize = 16.sp,
-        lineHeight = 24.sp,
+        fontSize = 15.5.sp,
+        lineHeight = 22.sp,
         fontWeight = FontWeight.SemiBold
     ),
     bodyLarge = TextStyle(
@@ -135,8 +144,8 @@ private val UgcTypography = Typography(
         fontWeight = FontWeight.Normal
     ),
     labelLarge = TextStyle(
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
+        fontSize = 13.5.sp,
+        lineHeight = 19.sp,
         fontWeight = FontWeight.SemiBold
     ),
     labelMedium = TextStyle(

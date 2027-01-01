@@ -2,6 +2,7 @@ package com.ugc.app.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -15,8 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.TrendingUp
@@ -29,9 +28,11 @@ import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SelectableChipColors
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -55,7 +56,6 @@ import com.ugc.app.calc.CourseStatus
 import com.ugc.app.i18n.LocalStrings
 import com.ugc.app.i18n.UgcStrings
 import com.ugc.app.ui.theme.CourseAccentColors
-import com.ugc.app.ui.theme.StatusColors
 import java.util.Locale
 import kotlin.math.abs
 
@@ -95,65 +95,91 @@ fun courseAccentColor(index: Int): Color {
 @Composable
 fun isAppDarkTheme(): Boolean = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
+@Composable
+fun cardHairlineBorder(): BorderStroke = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+
+@Composable
+fun monoChipColors(): SelectableChipColors = FilterChipDefaults.filterChipColors(
+    containerColor = Color.Transparent,
+    labelColor = MaterialTheme.colorScheme.onSurface,
+    selectedContainerColor = MaterialTheme.colorScheme.primary,
+    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary
+)
+
+@Composable
+fun monoChipBorder(selected: Boolean): BorderStroke = BorderStroke(
+    width = 1.dp,
+    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+)
+
 data class StatusStyle(
     val label: String,
     val color: Color,
+    val contentColor: Color,
     val background: Color,
+    val borderColor: Color?,
+    val borderWidth: Dp = 1.dp,
     val icon: ImageVector
 )
 
-fun statusStyle(status: CourseStatus, isDark: Boolean, s: UgcStrings): StatusStyle = when (status) {
-    CourseStatus.PASSED_EARLY, CourseStatus.COMPLETED_PASSED -> {
-        val c = if (isDark) StatusColors.SuccessDark else StatusColors.SuccessLight
-        StatusStyle(
+fun statusStyle(status: CourseStatus, isDark: Boolean, s: UgcStrings): StatusStyle {
+    val fg = if (isDark) Color.White else Color(0xFF0A0A0A)
+    val inv = if (isDark) Color.Black else Color.White
+    val softBg = if (isDark) Color(0xFF1E1E1E) else Color(0xFFF2F2F2)
+    val subtleBorder = if (isDark) Color(0xFF3A3A3A) else Color(0xFFD4D4D4)
+    val muted = if (isDark) Color(0xFFA3A3A3) else Color(0xFF666666)
+
+    return when (status) {
+        CourseStatus.PASSED_EARLY, CourseStatus.COMPLETED_PASSED -> StatusStyle(
             label = if (status == CourseStatus.PASSED_EARLY) s.statusPassedEarly else s.statusCompletedPassed,
-            color = c,
-            background = c.copy(alpha = if (isDark) 0.18f else 0.12f),
+            color = fg,
+            contentColor = inv,
+            background = fg,
+            borderColor = null,
             icon = Icons.Rounded.CheckCircle
         )
-    }
-    CourseStatus.ON_TRACK -> {
-        val c = if (isDark) StatusColors.InfoDark else StatusColors.InfoLight
-        StatusStyle(
+        CourseStatus.ON_TRACK -> StatusStyle(
             label = s.statusOnTrack,
-            color = c,
-            background = c.copy(alpha = if (isDark) 0.18f else 0.12f),
+            color = fg,
+            contentColor = fg,
+            background = softBg,
+            borderColor = subtleBorder,
             icon = Icons.AutoMirrored.Rounded.TrendingUp
         )
-    }
-    CourseStatus.NEEDS_HIGH_SCORE, CourseStatus.INCOMPLETE_BREAKDOWN -> {
-        val c = if (isDark) StatusColors.WarningDark else StatusColors.WarningLight
-        StatusStyle(
+        CourseStatus.NEEDS_HIGH_SCORE, CourseStatus.INCOMPLETE_BREAKDOWN -> StatusStyle(
             label = if (status == CourseStatus.NEEDS_HIGH_SCORE) s.statusNeedsHighScore else s.statusIncompleteBreakdown,
-            color = c,
-            background = c.copy(alpha = if (isDark) 0.18f else 0.12f),
+            color = fg,
+            contentColor = fg,
+            background = Color.Transparent,
+            borderColor = fg.copy(alpha = 0.65f),
+            borderWidth = 1.dp,
             icon = Icons.Rounded.WarningAmber
         )
-    }
-    CourseStatus.NEEDS_BONUS -> {
-        val c = if (isDark) StatusColors.BonusDark else StatusColors.BonusLight
-        StatusStyle(
+        CourseStatus.NEEDS_BONUS -> StatusStyle(
             label = s.statusNeedsBonus,
-            color = c,
-            background = c.copy(alpha = if (isDark) 0.18f else 0.12f),
+            color = fg,
+            contentColor = fg,
+            background = softBg,
+            borderColor = fg.copy(alpha = 0.45f),
+            borderWidth = 1.dp,
             icon = Icons.Rounded.Star
         )
-    }
-    CourseStatus.CANNOT_PASS, CourseStatus.COMPLETED_FAILED -> {
-        val c = if (isDark) StatusColors.DangerDark else StatusColors.DangerLight
-        StatusStyle(
+        CourseStatus.CANNOT_PASS, CourseStatus.COMPLETED_FAILED -> StatusStyle(
             label = if (status == CourseStatus.CANNOT_PASS) s.statusCannotPass else s.statusCompletedFailed,
-            color = c,
-            background = c.copy(alpha = if (isDark) 0.18f else 0.12f),
+            color = fg,
+            contentColor = fg,
+            background = Color.Transparent,
+            borderColor = fg,
+            borderWidth = 1.5.dp,
             icon = Icons.Rounded.ErrorOutline
         )
-    }
-    CourseStatus.NO_GRADES -> {
-        val c = if (isDark) StatusColors.NeutralDark else StatusColors.NeutralLight
-        StatusStyle(
+        CourseStatus.NO_GRADES -> StatusStyle(
             label = s.statusNoGrades,
-            color = c,
-            background = c.copy(alpha = if (isDark) 0.18f else 0.12f),
+            color = muted,
+            contentColor = muted,
+            background = softBg,
+            borderColor = subtleBorder,
             icon = Icons.Rounded.HourglassEmpty
         )
     }
@@ -164,24 +190,30 @@ fun StatusBadge(
     style: StatusStyle,
     modifier: Modifier = Modifier
 ) {
+    val borderMod = if (style.borderColor != null) {
+        Modifier.border(style.borderWidth, style.borderColor, RoundedCornerShape(50))
+    } else {
+        Modifier
+    }
     Row(
         modifier = modifier
             .clip(RoundedCornerShape(50))
             .background(style.background)
-            .padding(horizontal = 10.dp, vertical = 4.dp),
+            .then(borderMod)
+            .padding(horizontal = 9.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Icon(
             imageVector = style.icon,
             contentDescription = null,
-            tint = style.color,
-            modifier = Modifier.size(14.dp)
+            tint = style.contentColor,
+            modifier = Modifier.size(13.dp)
         )
         Text(
             text = style.label,
-            style = MaterialTheme.typography.labelMedium,
-            color = style.color,
+            style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.5.sp),
+            color = style.contentColor,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -194,22 +226,22 @@ fun PassThresholdProgressBar(
     earnedPercent: Double,
     projectedPercent: Double?,
     passingThreshold: Double,
-    fillColor: Color,
     modifier: Modifier = Modifier,
-    height: Dp = 10.dp
+    height: Dp = 7.dp
 ) {
     val trackColor = MaterialTheme.colorScheme.surfaceVariant
-    val thresholdColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
-    val projectedColor = fillColor.copy(alpha = 0.28f)
+    val earnedColor = MaterialTheme.colorScheme.primary
+    val projectedColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
+    val thresholdColor = MaterialTheme.colorScheme.onSurface
 
     val animatedEarned by animateFloatAsState(
         targetValue = (earnedPercent / 100.0).toFloat().coerceIn(0f, 1f),
-        animationSpec = tween(durationMillis = 450),
+        animationSpec = tween(durationMillis = 400),
         label = "earnedBar"
     )
     val animatedProjected by animateFloatAsState(
         targetValue = ((projectedPercent ?: 0.0) / 100.0).toFloat().coerceIn(0f, 1f),
-        animationSpec = tween(durationMillis = 450),
+        animationSpec = tween(durationMillis = 400),
         label = "projectedBar"
     )
     val passRatio = (passingThreshold / 100.0).toFloat().coerceIn(0f, 1f)
@@ -217,13 +249,12 @@ fun PassThresholdProgressBar(
     Canvas(
         modifier = modifier
             .fillMaxWidth()
-            .height(height + 6.dp)
+            .height(height + 8.dp)
     ) {
         val barHeight = height.toPx()
         val topY = (size.height - barHeight) / 2f
         val radius = CornerRadius(barHeight / 2f, barHeight / 2f)
 
-        // Track
         drawRoundRect(
             color = trackColor,
             topLeft = Offset(0f, topY),
@@ -231,7 +262,6 @@ fun PassThresholdProgressBar(
             cornerRadius = radius
         )
 
-        // Projected ghost bar
         if (animatedProjected > animatedEarned) {
             drawRoundRect(
                 color = projectedColor,
@@ -241,23 +271,21 @@ fun PassThresholdProgressBar(
             )
         }
 
-        // Earned solid bar
         if (animatedEarned > 0f) {
             drawRoundRect(
-                color = fillColor,
+                color = earnedColor,
                 topLeft = Offset(0f, topY),
-                size = Size((size.width * animatedEarned).coerceAtLeast(barHeight * 0.6f), barHeight),
+                size = Size((size.width * animatedEarned).coerceAtLeast(barHeight), barHeight),
                 cornerRadius = radius
             )
         }
 
-        // Passing threshold tick mark (always LTR mathematical scale 0..100%)
         val tickX = (size.width * passRatio).coerceIn(2f, size.width - 2f)
         drawLine(
             color = thresholdColor,
             start = Offset(tickX, 0f),
             end = Offset(tickX, size.height),
-            strokeWidth = 2.5.dp.toPx()
+            strokeWidth = 2.dp.toPx()
         )
     }
 }
@@ -271,28 +299,28 @@ fun TopBarQuickActions(
     val isDark = isAppDarkTheme()
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+        horizontalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         Surface(
             modifier = Modifier
                 .clip(RoundedCornerShape(50))
-                .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f), RoundedCornerShape(50))
+                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(50))
                 .clickable(onClick = onToggleLanguage),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+            color = MaterialTheme.colorScheme.surface
         ) {
             Text(
                 text = s.langToggleLabel,
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
         IconButton(onClick = onToggleTheme) {
             Icon(
                 imageVector = if (isDark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
                 contentDescription = s.themeSetting,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                tint = MaterialTheme.colorScheme.onSurface
             )
         }
     }
@@ -308,18 +336,22 @@ fun ConfirmDeleteDialog(
     val s = LocalStrings.current
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
         title = { Text(text = title, style = MaterialTheme.typography.titleLarge) },
-        text = { Text(text = message, style = MaterialTheme.typography.bodyLarge) },
+        text = { Text(text = message, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) },
         confirmButton = {
             TextButton(
                 onClick = onConfirm,
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
             ) {
                 Text(s.delete, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = onDismiss,
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant)
+            ) {
                 Text(s.cancel)
             }
         }
@@ -330,28 +362,27 @@ fun ConfirmDeleteDialog(
 fun MiniMetricTile(
     label: String,
     value: String,
-    valueColor: Color = MaterialTheme.colorScheme.onSurface,
     modifier: Modifier = Modifier
 ) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
-            .padding(horizontal = 10.dp, vertical = 9.dp),
+            .clip(RoundedCornerShape(10.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .padding(horizontal = 8.dp, vertical = 9.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = value,
-            style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp),
+            style = MaterialTheme.typography.titleMedium.copy(fontSize = 14.5.sp),
             fontWeight = FontWeight.Bold,
-            color = valueColor,
+            color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
         Spacer(Modifier.height(2.dp))
         Text(
             text = label,
-            style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp),
+            style = MaterialTheme.typography.labelMedium.copy(fontSize = 10.5.sp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -360,41 +391,15 @@ fun MiniMetricTile(
 }
 
 @Composable
-fun ColorSwatchRow(
-    selectedIndex: Int,
-    onSelect: (Int) -> Unit
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        CourseAccentColors.forEachIndexed { idx, color ->
-            val selected = idx == selectedIndex
-            Box(
-                modifier = Modifier
-                    .size(30.dp)
-                    .clip(CircleShape)
-                    .background(color)
-                    .then(
-                        if (selected) Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
-                        else Modifier
-                    )
-                    .clickable { onSelect(idx) }
-            )
-        }
-    }
-}
-
-@Composable
 fun BrandMarkBadge() {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Box(
             modifier = Modifier
-                .size(32.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .size(30.dp)
+                .clip(RoundedCornerShape(8.dp))
                 .background(MaterialTheme.colorScheme.primary),
             contentAlignment = Alignment.Center
         ) {
@@ -402,7 +407,7 @@ fun BrandMarkBadge() {
                 text = "U",
                 color = MaterialTheme.colorScheme.onPrimary,
                 fontWeight = FontWeight.ExtraBold,
-                fontSize = 17.sp
+                fontSize = 16.sp
             )
         }
         Column {
@@ -410,7 +415,8 @@ fun BrandMarkBadge() {
                 text = LocalStrings.current.appName,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.ExtraBold,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                letterSpacing = 0.5.sp
             )
             Text(
                 text = LocalStrings.current.appSubtitle,

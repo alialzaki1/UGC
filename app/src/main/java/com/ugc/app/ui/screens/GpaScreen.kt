@@ -9,13 +9,11 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,6 +24,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +34,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,8 +44,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -59,10 +57,11 @@ import com.ugc.app.model.GpaScaleEntry
 import com.ugc.app.ui.components.GpaScaleEditorDialog
 import com.ugc.app.ui.components.MiniMetricTile
 import com.ugc.app.ui.components.TopBarQuickActions
+import com.ugc.app.ui.components.cardHairlineBorder
 import com.ugc.app.ui.components.fmt
-import com.ugc.app.ui.components.isAppDarkTheme
+import com.ugc.app.ui.components.monoChipBorder
+import com.ugc.app.ui.components.monoChipColors
 import com.ugc.app.ui.components.parseLocalizedDouble
-import com.ugc.app.ui.theme.StatusColors
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -78,7 +77,6 @@ fun GpaScreen(
     onToggleTheme: () -> Unit
 ) {
     val s = LocalStrings.current
-    val isDark = isAppDarkTheme()
     val settings = data.settings
 
     val gpaSummary = remember(data.courses, settings) {
@@ -103,110 +101,102 @@ fun GpaScreen(
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = { Text(s.gpaTitle, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) },
-                actions = {
-                    TopBarQuickActions(
-                        onToggleLanguage = onToggleLanguage,
-                        onToggleTheme = onToggleTheme
+            Column {
+                TopAppBar(
+                    title = { Text(s.gpaTitle, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) },
+                    actions = {
+                        TopBarQuickActions(
+                            onToggleLanguage = onToggleLanguage,
+                            onToggleTheme = onToggleTheme
+                        )
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background
                     )
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
                 )
-            )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+            }
         }
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Hero GPA Card
+            // Minimal inverted hero GPA card
             item {
-                val gradient = Brush.linearGradient(
-                    colors = listOf(
-                        MaterialTheme.colorScheme.primary,
-                        MaterialTheme.colorScheme.secondary
-                    )
-                )
+                val bg = MaterialTheme.colorScheme.primary
+                val fg = MaterialTheme.colorScheme.onPrimary
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(22.dp))
-                        .background(gradient)
-                        .padding(18.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(bg)
+                        .padding(20.dp)
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(16.dp))
-                                    .background(Color.White.copy(alpha = 0.16f))
-                                    .padding(14.dp),
+                                modifier = Modifier.weight(1f),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 Text(
                                     text = s.semesterGpa,
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = Color.White.copy(alpha = 0.85f)
+                                    color = fg.copy(alpha = 0.7f)
                                 )
                                 Text(
                                     text = gpaSummary.semesterGpa?.let { fmt(it, 2, false) } ?: "—",
-                                    fontSize = 28.sp,
+                                    fontSize = 32.sp,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = Color.White
+                                    color = fg
                                 )
                                 Text(
                                     text = "${fmt(gpaSummary.semesterCredits)} ${s.creditsShort}",
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = Color.White.copy(alpha = 0.8f)
+                                    color = fg.copy(alpha = 0.7f)
                                 )
                             }
+                            VerticalDivider(
+                                modifier = Modifier.height(62.dp),
+                                color = fg.copy(alpha = 0.18f)
+                            )
                             Column(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(16.dp))
-                                    .background(Color.White.copy(alpha = 0.16f))
-                                    .padding(14.dp),
+                                modifier = Modifier.weight(1f),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 Text(
                                     text = s.cumulativeGpa,
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = Color.White.copy(alpha = 0.85f)
+                                    color = fg.copy(alpha = 0.7f)
                                 )
                                 Text(
                                     text = gpaSummary.cumulativeGpa?.let { fmt(it, 2, false) } ?: "—",
-                                    fontSize = 28.sp,
+                                    fontSize = 32.sp,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = Color.White
+                                    color = fg
                                 )
                                 Text(
                                     text = "${fmt(gpaSummary.cumulativeCredits)} ${s.creditsShort}",
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = Color.White.copy(alpha = 0.8f)
+                                    color = fg.copy(alpha = 0.7f)
                                 )
                             }
                         }
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            Text(
-                                text = "${s.gpaScaleMaxLabel}: ${fmt(settings.maxGpaScale, 1)}",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = Color.White.copy(alpha = 0.85f)
-                            )
-                        }
+                        HorizontalDivider(color = fg.copy(alpha = 0.14f))
+                        Text(
+                            text = "${s.gpaScaleMaxLabel}: ${fmt(settings.maxGpaScale, 1)}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = fg.copy(alpha = 0.72f),
+                            modifier = Modifier.align(Alignment.CenterHorizontally)
+                        )
                     }
                 }
             }
@@ -217,16 +207,22 @@ fun GpaScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    val projSelected = settings.gpaCalcMode == GpaCalcMode.PROJECTED
                     FilterChip(
-                        selected = settings.gpaCalcMode == GpaCalcMode.PROJECTED,
+                        selected = projSelected,
                         onClick = { onSetMode(GpaCalcMode.PROJECTED) },
                         label = { Text(s.gpaModeProjected) },
+                        colors = monoChipColors(),
+                        border = monoChipBorder(projSelected),
                         modifier = Modifier.weight(1f)
                     )
+                    val secSelected = settings.gpaCalcMode == GpaCalcMode.SECURED
                     FilterChip(
-                        selected = settings.gpaCalcMode == GpaCalcMode.SECURED,
+                        selected = secSelected,
                         onClick = { onSetMode(GpaCalcMode.SECURED) },
                         label = { Text(s.gpaModeSecured) },
+                        colors = monoChipColors(),
+                        border = monoChipBorder(secSelected),
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -235,13 +231,15 @@ fun GpaScreen(
             // Previous GPA inputs
             item {
                 Card(
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    shape = RoundedCornerShape(14.dp),
+                    border = cardHairlineBorder(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(14.dp),
+                            .padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(text = s.previousStatsTitle, style = MaterialTheme.typography.titleMedium)
@@ -280,7 +278,6 @@ fun GpaScreen(
                 }
             }
 
-            // Course Breakdown
             item {
                 Text(
                     text = s.courseGpaBreakdown,
@@ -292,8 +289,10 @@ fun GpaScreen(
             if (data.courses.isEmpty()) {
                 item {
                     Card(
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                        shape = RoundedCornerShape(14.dp),
+                        border = cardHairlineBorder(),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Text(
                             text = s.noGpaData,
@@ -306,14 +305,11 @@ fun GpaScreen(
             } else {
                 items(data.courses, key = { it.id }) { course ->
                     val res = gpaSummary.courseResults.firstOrNull { it.course.id == course.id }
-                    val gradeColor = when {
-                        res == null || res.usedPercent == null -> MaterialTheme.colorScheme.onSurfaceVariant
-                        res.passed -> if (isDark) StatusColors.SuccessDark else StatusColors.SuccessLight
-                        else -> if (isDark) StatusColors.DangerDark else StatusColors.DangerLight
-                    }
                     Card(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        border = cardHairlineBorder(),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                         modifier = Modifier.clickable { onCourseClick(course.id) }
                     ) {
                         Row(
@@ -338,7 +334,7 @@ fun GpaScreen(
                                     text = if (!course.includeInGpa) {
                                         s.excludedFromGpa
                                     } else {
-                                        "${fmt(course.credits)} ${s.creditsShort} • ${res?.usedPercent?.let { "${fmt(it)}%" } ?: "—"}"
+                                        "${fmt(course.credits)} ${s.creditsShort}  •  ${res?.usedPercent?.let { "${fmt(it)}%" } ?: "—"}"
                                     },
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -350,7 +346,7 @@ fun GpaScreen(
                                         text = res.letter,
                                         style = MaterialTheme.typography.titleLarge,
                                         fontWeight = FontWeight.ExtraBold,
-                                        color = gradeColor
+                                        color = if (res.passed) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     Text(
                                         text = fmt(res.gradePoints, 2, false),
@@ -370,16 +366,17 @@ fun GpaScreen(
                 }
             }
 
-            // Grading Scale overview
             item {
                 Card(
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    shape = RoundedCornerShape(14.dp),
+                    border = cardHairlineBorder(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(14.dp),
+                            .padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Row(
@@ -389,7 +386,7 @@ fun GpaScreen(
                         ) {
                             Text(text = s.gpaScaleTitle, style = MaterialTheme.typography.titleMedium)
                             IconButton(onClick = { showScaleEditor = true }) {
-                                Icon(Icons.Rounded.Edit, contentDescription = s.editGpaScale, modifier = Modifier.size(20.dp))
+                                Icon(Icons.Rounded.Edit, contentDescription = s.editGpaScale, modifier = Modifier.size(18.dp))
                             }
                         }
                         FlowRow(
@@ -399,10 +396,7 @@ fun GpaScreen(
                             settings.gpaScale.sortedByDescending { it.minPercent }.forEach { entry ->
                                 MiniMetricTile(
                                     label = "≥${fmt(entry.minPercent)}% → ${fmt(entry.points, 2)}",
-                                    value = entry.letter,
-                                    valueColor = if (entry.points == 0.0) {
-                                        if (isDark) StatusColors.DangerDark else StatusColors.DangerLight
-                                    } else MaterialTheme.colorScheme.primary
+                                    value = entry.letter
                                 )
                             }
                         }

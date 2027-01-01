@@ -1,6 +1,7 @@
 package com.ugc.app.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,7 +27,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -58,12 +58,12 @@ fun CourseEditorDialog(
     var code by remember { mutableStateOf(existing?.code ?: "") }
     var creditsText by remember { mutableStateOf(fmt(existing?.credits ?: 3.0)) }
     var passText by remember { mutableStateOf(fmt(existing?.passingThreshold ?: defaultPassThreshold)) }
-    var colorIndex by remember { mutableIntStateOf(existing?.colorIndex ?: defaultColorIndex) }
     var includeInGpa by remember { mutableStateOf(existing?.includeInGpa ?: true) }
     var errorMsg by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
         title = {
             Text(
                 text = if (existing == null) s.addCourse else s.editCourse,
@@ -75,7 +75,7 @@ fun CourseEditorDialog(
                 modifier = Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 OutlinedTextField(
                     value = name,
@@ -112,12 +112,6 @@ fun CourseEditorDialog(
                         modifier = Modifier.weight(1f)
                     )
                 }
-                Text(
-                    text = s.courseColor,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                ColorSwatchRow(selectedIndex = colorIndex, onSelect = { colorIndex = it })
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -133,7 +127,8 @@ fun CourseEditorDialog(
                 errorMsg?.let {
                     Text(
                         text = it,
-                        color = MaterialTheme.colorScheme.error,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.SemiBold,
                         style = MaterialTheme.typography.labelMedium
                     )
                 }
@@ -148,7 +143,14 @@ fun CourseEditorDialog(
                         name.isBlank() -> errorMsg = s.validationNameRequired
                         credits == null || credits <= 0.0 -> errorMsg = s.validationPositiveNumber
                         pass == null || pass < 1.0 || pass > 100.0 -> errorMsg = s.validationPassRange
-                        else -> onSave(name.trim(), code.trim(), credits, pass, colorIndex, includeInGpa)
+                        else -> onSave(
+                            name.trim(),
+                            code.trim(),
+                            credits,
+                            pass,
+                            existing?.colorIndex ?: defaultColorIndex,
+                            includeInGpa
+                        )
                     }
                 }
             ) {
@@ -160,12 +162,15 @@ fun CourseEditorDialog(
                 if (onDelete != null) {
                     TextButton(
                         onClick = onDelete,
-                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
                     ) {
-                        Text(s.delete)
+                        Text(s.delete, fontWeight = FontWeight.SemiBold)
                     }
                 }
-                TextButton(onClick = onDismiss) {
+                TextButton(
+                    onClick = onDismiss,
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant)
+                ) {
                     Text(s.cancel)
                 }
             }
@@ -202,6 +207,7 @@ fun CategoryEditorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
         title = {
             Text(
                 text = when {
@@ -241,7 +247,6 @@ fun CategoryEditorDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                // Single vs Group selector (only editable when creating or single->group safe)
                 Text(
                     text = s.categoryType,
                     style = MaterialTheme.typography.labelLarge,
@@ -255,12 +260,16 @@ fun CategoryEditorDialog(
                         selected = isSingleItem,
                         onClick = { isSingleItem = true },
                         label = { Text(s.singleAssessment) },
+                        colors = monoChipColors(),
+                        border = monoChipBorder(isSingleItem),
                         modifier = Modifier.weight(1f)
                     )
                     FilterChip(
                         selected = !isSingleItem,
                         onClick = { isSingleItem = false },
                         label = { Text(s.groupOfItems) },
+                        colors = monoChipColors(),
+                        border = monoChipBorder(!isSingleItem),
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -292,7 +301,6 @@ fun CategoryEditorDialog(
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    // Live conversion preview
                     val w = parseLocalizedDouble(weightText)
                     val sc = parseLocalizedDouble(scoreText)
                     val mx = parseLocalizedDouble(maxScoreText)
@@ -302,11 +310,12 @@ fun CategoryEditorDialog(
                             text = "${fmt(sc)} / ${fmt(mx)} (${fmt((sc / mx) * 100)}%) → ${fmt(earned, 2)} / ${fmt(w)}%",
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f))
-                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(MaterialTheme.colorScheme.surfaceVariant)
+                                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+                                .padding(horizontal = 10.dp, vertical = 7.dp),
                             style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 } else {
@@ -323,18 +332,22 @@ fun CategoryEditorDialog(
                             selected = distribution == CategoryDistribution.EQUAL,
                             onClick = { distribution = CategoryDistribution.EQUAL },
                             label = { Text(s.distEqual) },
+                            colors = monoChipColors(),
+                            border = monoChipBorder(distribution == CategoryDistribution.EQUAL),
                             modifier = Modifier.weight(1f)
                         )
                         FilterChip(
                             selected = distribution == CategoryDistribution.BY_MAX_SCORE,
                             onClick = { distribution = CategoryDistribution.BY_MAX_SCORE },
                             label = { Text(s.distByMaxScore) },
+                            colors = monoChipColors(),
+                            border = monoChipBorder(distribution == CategoryDistribution.BY_MAX_SCORE),
                             modifier = Modifier.weight(1f)
                         )
                     }
                 }
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -355,7 +368,8 @@ fun CategoryEditorDialog(
                 errorMsg?.let {
                     Text(
                         text = it,
-                        color = MaterialTheme.colorScheme.error,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.SemiBold,
                         style = MaterialTheme.typography.labelMedium
                     )
                 }
@@ -393,12 +407,15 @@ fun CategoryEditorDialog(
                 if (onDelete != null) {
                     TextButton(
                         onClick = onDelete,
-                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
                     ) {
-                        Text(s.delete)
+                        Text(s.delete, fontWeight = FontWeight.SemiBold)
                     }
                 }
-                TextButton(onClick = onDismiss) {
+                TextButton(
+                    onClick = onDismiss,
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant)
+                ) {
                     Text(s.cancel)
                 }
             }
@@ -423,6 +440,7 @@ fun ItemEditorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
         title = {
             Text(
                 text = if (existing == null) s.addItem else s.editItem,
@@ -465,7 +483,8 @@ fun ItemEditorDialog(
                 if (scoreText.isNotBlank()) {
                     TextButton(
                         onClick = { scoreText = "" },
-                        modifier = Modifier.align(Alignment.End)
+                        modifier = Modifier.align(Alignment.End),
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant)
                     ) {
                         Text(s.clearScore)
                     }
@@ -477,7 +496,6 @@ fun ItemEditorDialog(
                     )
                 }
 
-                // Live percentage and course-weight conversion preview
                 val sc = parseLocalizedDouble(scoreText)
                 val mx = parseLocalizedDouble(maxScoreText)
                 if (sc != null && sc >= 0 && mx != null && mx > 0) {
@@ -491,18 +509,20 @@ fun ItemEditorDialog(
                         text = previewText,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f))
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+                            .padding(horizontal = 10.dp, vertical = 7.dp),
                         style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
 
                 errorMsg?.let {
                     Text(
                         text = it,
-                        color = MaterialTheme.colorScheme.error,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.SemiBold,
                         style = MaterialTheme.typography.labelMedium
                     )
                 }
@@ -529,12 +549,15 @@ fun ItemEditorDialog(
                 if (onDelete != null) {
                     TextButton(
                         onClick = onDelete,
-                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
                     ) {
-                        Text(s.delete)
+                        Text(s.delete, fontWeight = FontWeight.SemiBold)
                     }
                 }
-                TextButton(onClick = onDismiss) {
+                TextButton(
+                    onClick = onDismiss,
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant)
+                ) {
                     Text(s.cancel)
                 }
             }
@@ -560,6 +583,7 @@ fun GpaScaleEditorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
         title = { Text(s.editGpaScale, style = MaterialTheme.typography.titleLarge) },
         text = {
             Column(
@@ -649,7 +673,10 @@ fun GpaScaleEditorDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = onDismiss,
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant)
+            ) {
                 Text(s.cancel)
             }
         }

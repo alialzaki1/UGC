@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -27,6 +26,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -34,6 +35,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,8 +44,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -60,7 +60,7 @@ import com.ugc.app.ui.components.CourseEditorDialog
 import com.ugc.app.ui.components.PassThresholdProgressBar
 import com.ugc.app.ui.components.StatusBadge
 import com.ugc.app.ui.components.TopBarQuickActions
-import com.ugc.app.ui.components.courseAccentColor
+import com.ugc.app.ui.components.cardHairlineBorder
 import com.ugc.app.ui.components.fmt
 import com.ugc.app.ui.components.isAppDarkTheme
 import com.ugc.app.ui.components.statusStyle
@@ -101,19 +101,23 @@ fun HomeScreen(
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = { BrandMarkBadge() },
-                actions = {
-                    TopBarQuickActions(
-                        onToggleLanguage = onToggleLanguage,
-                        onToggleTheme = onToggleTheme
+            Column {
+                TopAppBar(
+                    title = { BrandMarkBadge() },
+                    actions = {
+                        TopBarQuickActions(
+                            onToggleLanguage = onToggleLanguage,
+                            onToggleTheme = onToggleTheme
+                        )
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background
                     )
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
                 )
-            )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+            }
         },
         floatingActionButton = {
             if (data.courses.isNotEmpty()) {
@@ -121,8 +125,10 @@ fun HomeScreen(
                     onClick = { showAddDialog = true },
                     icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
                     text = { Text(s.addCourse, fontWeight = FontWeight.SemiBold) },
+                    shape = RoundedCornerShape(14.dp),
                     containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp)
                 )
             }
         }
@@ -141,7 +147,7 @@ fun HomeScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 92.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 item {
@@ -158,7 +164,7 @@ fun HomeScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = 6.dp, bottom = 2.dp),
+                            .padding(top = 8.dp, bottom = 2.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -209,71 +215,74 @@ private fun DashboardHeroCard(
     maxGpaScale: Double
 ) {
     val s = LocalStrings.current
-    val gradient = Brush.linearGradient(
-        colors = listOf(
-            MaterialTheme.colorScheme.primary,
-            MaterialTheme.colorScheme.secondary
-        )
-    )
+    val bg = MaterialTheme.colorScheme.primary
+    val fg = MaterialTheme.colorScheme.onPrimary
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
-            .background(gradient)
-            .padding(18.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(bg)
+            .padding(20.dp)
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         text = s.summarySemesterGpa,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = Color.White.copy(alpha = 0.85f)
+                        style = MaterialTheme.typography.labelMedium,
+                        color = fg.copy(alpha = 0.7f)
                     )
                     Text(
                         text = semesterGpa?.let { "${fmt(it, 2, false)} / ${fmt(maxGpaScale, 1)}" } ?: "—",
-                        fontSize = 28.sp,
+                        fontSize = 30.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color.White
+                        color = fg,
+                        letterSpacing = (-0.5).sp
                     )
                 }
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.16f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.School,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(26.dp)
-                    )
-                }
+                Icon(
+                    imageVector = Icons.Rounded.School,
+                    contentDescription = null,
+                    tint = fg.copy(alpha = 0.85f),
+                    modifier = Modifier.size(28.dp)
+                )
             }
+
+            HorizontalDivider(color = fg.copy(alpha = 0.16f))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                HeroStatBox(
+                HeroStatItem(
                     label = s.summaryCourses,
                     value = courseCount.toString(),
+                    fg = fg,
                     modifier = Modifier.weight(1f)
                 )
-                HeroStatBox(
+                VerticalDivider(
+                    modifier = Modifier.height(28.dp),
+                    color = fg.copy(alpha = 0.16f)
+                )
+                HeroStatItem(
                     label = s.summaryCredits,
                     value = fmt(totalCredits),
+                    fg = fg,
                     modifier = Modifier.weight(1f)
                 )
-                HeroStatBox(
+                VerticalDivider(
+                    modifier = Modifier.height(28.dp),
+                    color = fg.copy(alpha = 0.16f)
+                )
+                HeroStatItem(
                     label = s.summaryPassing,
                     value = "$safeCount / $courseCount",
+                    fg = fg,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -282,29 +291,27 @@ private fun DashboardHeroCard(
 }
 
 @Composable
-private fun HeroStatBox(
+private fun HeroStatItem(
     label: String,
     value: String,
+    fg: androidx.compose.ui.graphics.Color,
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
-            .background(Color.White.copy(alpha = 0.15f))
-            .padding(vertical = 8.dp, horizontal = 8.dp),
+        modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = value,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
-            color = Color.White,
+            color = fg,
             maxLines = 1
         )
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp),
-            color = Color.White.copy(alpha = 0.85f),
+            color = fg.copy(alpha = 0.7f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -318,107 +325,99 @@ private fun CourseCard(
     onClick: () -> Unit
 ) {
     val s = LocalStrings.current
-    val accent = courseAccentColor(summary.course.colorIndex)
     val style = statusStyle(summary.status, isDark, s)
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(14.dp),
+        border = cardHairlineBorder(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isDark) 0.dp else 1.5.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
-        Row(modifier = Modifier.fillMaxWidth()) {
-            Box(
-                modifier = Modifier
-                    .width(6.dp)
-                    .height(142.dp)
-                    .background(accent)
-            )
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Top
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = summary.course.name,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        val meta = buildList {
-                            if (summary.course.code.isNotBlank()) add(summary.course.code)
-                            add("${fmt(summary.course.credits)} ${s.creditsShort}")
-                            add("${s.passLabel} ${fmt(summary.course.passingThreshold)}%")
-                        }.joinToString(" • ")
-                        Text(
-                            text = meta,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    Spacer(Modifier.width(8.dp))
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(
-                            text = "${fmt(summary.currentEarnedTotal)}%",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = style.color
-                        )
-                        Text(
-                            text = if (summary.isCompleted) s.finalGrade else s.currentEarned,
-                            style = MaterialTheme.typography.labelMedium.copy(fontSize = 10.sp),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = summary.course.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    val meta = buildList {
+                        if (summary.course.code.isNotBlank()) add(summary.course.code)
+                        add("${fmt(summary.course.credits)} ${s.creditsShort}")
+                        add("${s.passLabel} ${fmt(summary.course.passingThreshold)}%")
+                    }.joinToString("  •  ")
+                    Text(
+                        text = meta,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
+                Spacer(Modifier.width(12.dp))
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        text = "${fmt(summary.currentEarnedTotal)}%",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = if (summary.isCompleted) s.finalGrade else s.currentEarned,
+                        style = MaterialTheme.typography.labelMedium.copy(fontSize = 10.sp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
 
-                PassThresholdProgressBar(
-                    earnedPercent = summary.currentEarnedTotal,
-                    projectedPercent = summary.projectedFinalGrade,
-                    passingThreshold = summary.course.passingThreshold,
-                    fillColor = style.color,
-                    height = 8.dp
-                )
+            PassThresholdProgressBar(
+                earnedPercent = summary.currentEarnedTotal,
+                projectedPercent = summary.projectedFinalGrade,
+                passingThreshold = summary.course.passingThreshold,
+                height = 6.dp
+            )
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    StatusBadge(style = style)
-                    val bottomHint = when {
-                        summary.status == CourseStatus.NO_GRADES -> s.tapToEnterScore
-                        summary.passTarget.status == TargetStatus.ALREADY_ACHIEVED && !summary.isCompleted ->
-                            summary.projectedFinalGrade?.let { "${s.projectedFinal}: ${fmt(it)}%" } ?: ""
-                        summary.isCompleted ->
-                            "${s.completedWeightLabel}: ${fmt(summary.completedWeight)}%"
-                        summary.passTarget.status == TargetStatus.ACHIEVABLE && summary.passTarget.requiredAveragePercent != null ->
-                            "${s.passLabel}: ${fmt(summary.passTarget.neededPoints)} / ${fmt(summary.remainingWeight)} (${fmt(summary.passTarget.requiredAveragePercent)}%)"
-                        else ->
-                            "${s.maxPossibleLabel}: ${fmt(summary.maxPossibleWithBonus)}%"
-                    }
-                    if (bottomHint.isNotBlank()) {
-                        Text(
-                            text = bottomHint,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(start = 8.dp)
-                        )
-                    }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                StatusBadge(style = style)
+                val bottomHint = when {
+                    summary.status == CourseStatus.NO_GRADES -> s.tapToEnterScore
+                    summary.passTarget.status == TargetStatus.ALREADY_ACHIEVED && !summary.isCompleted ->
+                        summary.projectedFinalGrade?.let { "${s.projectedFinal}: ${fmt(it)}%" } ?: ""
+                    summary.isCompleted ->
+                        "${s.completedWeightLabel}: ${fmt(summary.completedWeight)}%"
+                    summary.passTarget.status == TargetStatus.ACHIEVABLE && summary.passTarget.requiredAveragePercent != null ->
+                        "${s.passLabel}: ${fmt(summary.passTarget.neededPoints)} / ${fmt(summary.remainingWeight)} (${fmt(summary.passTarget.requiredAveragePercent)}%)"
+                    else ->
+                        "${s.maxPossibleLabel}: ${fmt(summary.maxPossibleWithBonus)}%"
+                }
+                if (bottomHint.isNotBlank()) {
+                    Text(
+                        text = bottomHint,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(start = 8.dp)
+                    )
                 }
             }
         }
@@ -439,19 +438,19 @@ private fun EmptyCoursesView(
     ) {
         Box(
             modifier = Modifier
-                .size(84.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer),
+                .size(72.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(MaterialTheme.colorScheme.primary),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = Icons.Rounded.School,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(44.dp)
+                tint = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.size(36.dp)
             )
         }
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(20.dp))
         Text(
             text = s.noCoursesTitle,
             style = MaterialTheme.typography.headlineMedium,
@@ -467,7 +466,8 @@ private fun EmptyCoursesView(
         Spacer(Modifier.height(24.dp))
         Button(
             onClick = onAddClick,
-            modifier = Modifier.fillMaxWidth(0.8f)
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier.fillMaxWidth(0.78f)
         ) {
             Icon(Icons.Rounded.Add, contentDescription = null)
             Spacer(Modifier.width(8.dp))
@@ -476,7 +476,9 @@ private fun EmptyCoursesView(
         Spacer(Modifier.height(10.dp))
         OutlinedButton(
             onClick = onLoadSample,
-            modifier = Modifier.fillMaxWidth(0.8f)
+            shape = RoundedCornerShape(12.dp),
+            border = cardHairlineBorder(),
+            modifier = Modifier.fillMaxWidth(0.78f)
         ) {
             Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
