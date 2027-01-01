@@ -1,11 +1,15 @@
-name: Build Android APK
+name: Build & Release Android APK
 
 on:
   push:
     branches: [ main ]
+    tags: [ 'v*' ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -23,13 +27,91 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Run unit tests & build debug APK
+      - name: Run unit tests & build APKs
         run: |
           chmod +x gradlew
-          ./gradlew testDebugUnitTest assembleDebug
+          ./gradlew testDebugUnitTest assembleDebug assembleRelease
 
       - name: Upload debug APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: UGC-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Prepare signed release APK & publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          KEYSTORE_BASE64: ${{ secrets.UGC_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.UGC_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.UGC_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.UGC_KEY_PASSWORD }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          APK_NAME="UGC-${TAG}.apk"
+          BUILD_TOOLS_DIR="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
+
+          KS_PATH="/tmp/ugc-release.jks"
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$KS_PATH"
+            KS_PASS="$KEYSTORE_PASSWORD"
+            K_ALIAS="$KEY_ALIAS"
+            K_PASS="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+            SIGN_NOTE="موقّع بمفتاح الإصدار الرسمي للمستودع."
+          else
+            KS_PASS="$(openssl rand -base64 24 | tr -d '\n/+=' | cut -c1-24)"
+            K_ALIAS="ugc"
+            K_PASS="$KS_PASS"
+            keytool -genkeypair -noprompt \
+              -keystore "$KS_PATH" \
+              -alias "$K_ALIAS" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$KS_PASS" -keypass "$K_PASS" \
+              -dname "CN=UGC, OU=Mobile, O=alialzaki1, C=BH"
+            SIGN_NOTE="موقّع بمفتاح إصدار مؤقت تم إنشاؤه داخل GitHub Actions. للترقية مستقبلاً دون حذف التطبيق، أضف أسرار التوقيع \`UGC_KEYSTORE_BASE64\` و\`UGC_KEYSTORE_PASSWORD\` و\`UGC_KEY_ALIAS\` في إعدادات المستودع."
+          fi
+
+          "$BUILD_TOOLS_DIR/zipalign" -p -f 4 \
+            app/build/outputs/apk/release/app-release-unsigned.apk \
+            "/tmp/UGC-aligned.apk"
+
+          "$BUILD_TOOLS_DIR/apksigner" sign \
+            --ks "$KS_PATH" \
+            --ks-key-alias "$K_ALIAS" \
+            --ks-pass "pass:$KS_PASS" \
+            --key-pass "pass:$K_PASS" \
+            --out "/tmp/${APK_NAME}" \
+            "/tmp/UGC-aligned.apk"
+
+          "$BUILD_TOOLS_DIR/apksigner" verify --verbose "/tmp/${APK_NAME}"
+          SHA256="$(sha256sum "/tmp/${APK_NAME}" | awk '{print $1}')"
+          SIZE="$(du -h "/tmp/${APK_NAME}" | awk '{print $1}')"
+
+          cat > /tmp/release-notes.md <<EOF
+          ## UGC ${TAG}
+
+          الإصدار الرسمي من تطبيق **UGC (حاسبة الدرجات الجامعية)** لأندرويد (Kotlin + Jetpack Compose + Material 3).
+
+          ### التحميل | Download
+          - **\`${APK_NAME}\`** (\`${SIZE}\`، أندرويد 7.0+ / API 24+، موقّع بـ APK Signature Scheme v2/v3)
+          - **SHA-256:** \`${SHA256}\`
+
+          ### أبرز الميزات | Features
+          - إضافة المواد وتقسيم الدرجات (تقييم واحد أو مجموعة بنود بتوزيع متساوٍ أو حسب الدرجة العظمى)
+          - إدخال الدرجات بأي مقياس (مثلاً \`17 / 20\`) مع تحويل تلقائي للوزن من المئة
+          - حساب الدرجة النهائية المتوقعة والمتبقي للنجاح (الافتراضي \`60%\` وقابل للتخصيص لكل مادة)
+          - إظهار الدرجة الخام المطلوبة بالضبط إذا بقي تقييم واحد فقط (مثل الامتحان النهائي)
+          - دعم الدرجات الإضافية (Bonus) وحاسبة الدرجة المستهدفة (\`60%\` – \`95%\` + شريط تمرير)
+          - حاسبة المعدل الفصلي والتراكمي (GPA) بسلّم \`4.0\` قابل للتعديل
+          - واجهة ثنائية اللغة (**العربية RTL** / **الإنجليزية LTR**) ومظهر فاتح / داكن / تلقائي
+          - حفظ محلي بالكامل على الجهاز بدون إنترنت أو حساب
+
+          ### ملاحظات | Notes
+          - عند التثبيت لأول مرة على أندرويد، اسمح بتثبيت التطبيقات من هذا المصدر (Unknown sources).
+          - ${SIGN_NOTE}
+          EOF
+
+          rm -f "$KS_PATH"
+          gh release create "$TAG" "/tmp/${APK_NAME}" \
+            --title "UGC ${TAG} — حاسبة الدرجات الجامعية" \
+            --notes-file /tmp/release-notes.md
